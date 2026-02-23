@@ -1,0 +1,4 @@
+matplotlib
+pydeck
+snowflake-snowpark-python
+plotly

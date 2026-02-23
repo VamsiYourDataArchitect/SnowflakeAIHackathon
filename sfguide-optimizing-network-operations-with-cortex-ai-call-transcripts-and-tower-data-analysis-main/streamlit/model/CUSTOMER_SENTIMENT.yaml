@@ -1,0 +1,150 @@
+name: SV_CUSTOMER_SENTIMENT
+description: |-
+  To analyzes customer support tickets and call transcripts to determine
+    sentiment, extract key issues, and correlate complaints with network performance.
+tables:
+  - name: VW_TICKETS_NETWORK_CONTEXT
+    description: The table contains records of network service tickets with associated performance metrics and customer information. Each record represents a single ticket linked to specific network cells and includes downlink utilization measurements, latency data, and connection reliability statistics.
+    base_table:
+      database: TELCO_NETWORK_OPTIMIZATION_PROD
+      schema: GOLD
+      table: VW_TICKETS_NETWORK_CONTEXT
+    dimensions:
+      - name: CELL_ID
+        description: Unique identifier for a cell in the telecommunications network.
+        expr: CELL_ID
+        data_type: NUMBER(38,0)
+        sample_values:
+          - '30869802'
+          - '29166617'
+          - '31417070'
+      - name: LOYALTY_STATUS
+        description: Customer loyalty program status or tier level.
+        expr: LOYALTY_STATUS
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - Bronze
+          - None
+          - Silver
+      - name: REQUEST
+        description: The content or details of the request being made.
+        expr: REQUEST
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - My recent trip to Asia resulted in a $100 charge for international data usage. These charges were unexpected and not clearly explained. Please issue a refund.
+          - I would like to close my account as I am no longer using the services. Please confirm the steps required to complete this process. Could you assist me in closing my account? I have found another provider that better meets my needs. I wish to close my account due to relocation. Can you guide me through the necessary steps?
+          - Hi there, I am requesting the addition of a new line to my current plan. Please activate this new line within the next 2 weeks. If you need any further information, kindly let me know. Thank you for your prompt service.
+      - name: SERVICE_TYPE
+        description: The type of service associated with the network ticket.
+        expr: SERVICE_TYPE
+        data_type: VARCHAR(60)
+        sample_values:
+          - Business Internet
+          - Cellular
+          - Home Internet
+      - name: TICKET_ID
+        description: Unique identifier for a ticket.
+        expr: TICKET_ID
+        data_type: VARCHAR(60)
+        sample_values:
+          - TR19676
+          - TR51941
+          - TR87159
+    time_dimensions:
+      - name: CREATED_AT
+        description: The timestamp when the ticket was created.
+        expr: CREATED_AT
+        data_type: TIMESTAMP_NTZ(9)
+        sample_values:
+          - 2025-12-18T06:20:17.019+0000
+      - name: EVENT_DATE
+        description: The date when the network event occurred.
+        expr: EVENT_DATE
+        data_type: DATE
+        sample_values:
+          - '2023-04-30'
+          - '2023-05-30'
+          - '2023-06-27'
+    facts:
+      - name: PM_ERAB_REL_ABNORMAL_ENB
+        description: The number of abnormal Evolved Radio Access Bearer (ERAB) releases at the evolved Node B (eNB).
+        expr: PM_ERAB_REL_ABNORMAL_ENB
+        data_type: NUMBER(38,2)
+        access_modifier: public_access
+        sample_values:
+          - '69.00'
+          - '78.00'
+      - name: PM_PDCP_LAT_TIME_DL
+        description: Packet Data Convergence Protocol (PDCP) latency time for downlink traffic measured in milliseconds.
+        expr: PM_PDCP_LAT_TIME_DL
+        data_type: NUMBER(38,2)
+        access_modifier: public_access
+        sample_values:
+          - '3246846.00'
+          - '2981020.00'
+          - '6970694.00'
+      - name: PM_PRB_UTIL_DL
+        description: Physical resource block utilization percentage for downlink transmission.
+        expr: PM_PRB_UTIL_DL
+        data_type: NUMBER(38,2)
+        access_modifier: public_access
+        sample_values:
+          - '100.00'
+          - '0.00'
+  - name: VW_TICKET_SENTIMENT
+    description: The table contains records of customer service tickets with sentiment analysis results. Each record represents a single ticket and includes details about the associated network cell, service type, customer request, and the calculated sentiment score along with issue categorization.
+    base_table:
+      database: TELCO_NETWORK_OPTIMIZATION_PROD
+      schema: GOLD
+      table: VW_TICKET_SENTIMENT
+    dimensions:
+      - name: CELL_ID
+        description: Unique identifier for a cell in the telecommunications network.
+        expr: CELL_ID
+        data_type: NUMBER(38,0)
+        sample_values:
+          - '30651356'
+          - '30332684'
+          - '30119937'
+      - name: ISSUE_SUMMARY
+        description: A brief summary of the customer issue or problem reported in the ticket.
+        expr: ISSUE_SUMMARY
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - The traveler was charged $85 in hidden international fees on a recent Europe trip and is requesting a refund and explanation.
+          - The person is requesting to terminate their account effective June 2024 and has asked for confirmation.
+          - I was charged $105 for international voice calls during my trip to South America without prior notification. Please refund these fees.
+      - name: REQUEST
+        description: The content or description of a customer service request or ticket.
+        expr: REQUEST
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - I have been billed $65 for international roaming from my trip to the UK. These charges were unexpected. I request a refund.
+          - Please help me add a new line to my account. I need it for business purposes and require it to be activated quickly. I need assistance with adding a line to my plan. Can you provide details on the available options? I am looking to add a line to my account. What are the requirements and costs associated with this?
+          - I traveled to Africa recently and was charged $110 for international roaming. These charges were not explained beforehand. Please refund this amount.
+      - name: SERVICE_TYPE
+        description: The type of service associated with the ticket.
+        expr: SERVICE_TYPE
+        data_type: VARCHAR(60)
+        sample_values:
+          - Home Internet
+          - Business Internet
+          - Cellular
+      - name: TICKET_ID
+        description: Unique identifier for a customer service or support ticket.
+        expr: TICKET_ID
+        data_type: VARCHAR(60)
+        sample_values:
+          - TR1024
+          - TR1087
+          - TR5273
+    facts:
+      - name: SENTIMENT_SCORE
+        description: Numerical score representing the sentiment polarity of a ticket, typically ranging from negative to positive values.
+        expr: SENTIMENT_SCORE
+        data_type: FLOAT
+        access_modifier: public_access
+        sample_values:
+          - '-0.5839844'
+          - '-0.734375'
+          - '-0.78027344'
